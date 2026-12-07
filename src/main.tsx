@@ -13,13 +13,19 @@ type NewsPost = {
 };
 
 const navItems = [
-  ["SKINS", "#skins"],
-  ["DOCS", "#docs"],
-  ["SERVERS", "#servers"],
-  ["HOME", "#home"],
-  ["PROFILES", "#profiles"],
-  ["ADDONS", "#addons"],
-  ["SETTINGS", "#settings"],
+  { label: "SKINS", href: "#skins" },
+  {
+    label: "GITHUB",
+    href: "https://github.com/sirknubble/fullriskclient-launcher",
+  },
+  { label: "DOCS", href: "https://docs.fullrisk.net" },
+  { label: "HOME", href: "/", activeOn: "/" },
+  {
+    label: "DOWNLOAD",
+    href: "https://github.com/SirKnubble/fullriskclient-launcher/releases/latest",
+  },
+  { label: "ABOUT", href: "/about", activeOn: "/about" },
+  { label: "STATUS", href: "https://status.fullrisk.net" },
 ];
 
 const skinUrl = "/skins/SirKnubble.png";
@@ -54,6 +60,7 @@ function Svg({
 }
 
 function App() {
+  const isAboutPage = window.location.pathname.replace(/\/$/, "") === "/about";
   const [animated, setAnimated] = useState(true);
   const [idleAnimationUrl] = useState(() =>
     Math.random() < 0.1
@@ -216,10 +223,21 @@ function App() {
 
       <nav className="main-nav" aria-label="Main navigation">
         <div className="nav-items">
-          {navItems.map(([label, href], index) => (
-            <React.Fragment key={label}>
-              <a className={label === "HOME" ? "active" : ""} href={href}>
-                {label}
+          {navItems.map((item, index) => (
+            <React.Fragment key={item.label || "placeholder"}>
+              <a
+                className={
+                  item.activeOn === window.location.pathname ? "active" : ""
+                }
+                href={item.href}
+                target={
+                  item.href.startsWith("https://") ? "_blank" : undefined
+                }
+                rel={
+                  item.href.startsWith("https://") ? "noreferrer" : undefined
+                }
+              >
+                {item.label}
               </a>
               {index < navItems.length - 1 && (
                 <span className="nav-divider">|</span>
@@ -242,105 +260,114 @@ function App() {
         </button>
       </nav>
 
-      <main className="play-stage" id="home">
-        <div className="retro-grid" aria-hidden="true" />
-        <label className="skin-toggle">
-          <span>Skin Animation</span>
-          <input
-            type="checkbox"
-            checked={animated}
-            onChange={(event) => setAnimated(event.target.checked)}
-          />
-          <i />
-        </label>
-        <section className="player-frame" aria-label="PlayTab preview">
-          <SkinRenderer
-            textureUrl={skinUrl}
-            variant="auto"
-            zoom={1.3}
-            cosmetics={[]}
-            emote={animated ? { animation: idleAnimationUrl } : null}
-            emoteLoop
-            nametag={{ text: "SirKnubble", iconUrl: avatarUrl }}
-            outline={{ strength: 4, thickness: 3, sensitivity: 0.1 }}
-            dragAxis="yaw"
-            fps={60}
-            maxDpr={1.5}
-            skeletonColor="#8958e8"
-            className="skin-renderer"
-            unsupportedFallback={
-              <img
-                className="skin-fallback"
-                src="/body/SirKnubble.png"
-                alt="SirKnubble Minecraft skin"
-              />
-            }
-          />
-          <button
-            className="launch-button"
-            type="button"
-            aria-label="Launch FTB StoneBlock 4"
+      {isAboutPage ? (
+        <main className="about-stage">
+          <section className="about-card">
+            <p className="about-eyebrow">FULLRISK CLIENT</p>
+            <h1>ABOUT</h1>
+          </section>
+        </main>
+      ) : (
+        <main className="play-stage" id="home">
+          <div className="retro-grid" aria-hidden="true" />
+          <label className="skin-toggle">
+            <span>Skin Animation</span>
+            <input
+              type="checkbox"
+              checked={animated}
+              onChange={(event) => setAnimated(event.target.checked)}
+            />
+            <i />
+          </label>
+          <section className="player-frame" aria-label="PlayTab preview">
+            <SkinRenderer
+              textureUrl={skinUrl}
+              variant="auto"
+              zoom={1.3}
+              cosmetics={[]}
+              emote={animated ? { animation: idleAnimationUrl } : null}
+              emoteLoop
+              nametag={{ text: "SirKnubble", iconUrl: avatarUrl }}
+              outline={{ strength: 4, thickness: 3, sensitivity: 0.1 }}
+              dragAxis="yaw"
+              fps={60}
+              maxDpr={1.5}
+              skeletonColor="#8958e8"
+              className="skin-renderer"
+              unsupportedFallback={
+                <img
+                  className="skin-fallback"
+                  src="/body/SirKnubble.png"
+                  alt="SirKnubble Minecraft skin"
+                />
+              }
+            />
+            <button
+              className="launch-button"
+              type="button"
+              aria-label="Launch FTB StoneBlock 4"
+            >
+              <img src="/images/ftb4.png" alt="" />
+              <span className="launch-label">
+                <strong>LAUNCH</strong>
+                <small>FTB StoneBlock 4</small>
+              </span>
+              <span className="launch-dropdown">
+                <Svg size={26}>
+                  <path d="m6 9 6 6 6-6" />
+                </Svg>
+              </span>
+            </button>
+          </section>
+          <aside
+            className="news-panel"
+            aria-label="News"
+            style={{ width: newsWidth, height: newsHeight }}
           >
-            <img src="/images/ftb4.png" alt="" />
-            <span className="launch-label">
-              <strong>LAUNCH</strong>
-              <small>FTB StoneBlock 4</small>
-            </span>
-            <span className="launch-dropdown">
-              <Svg size={26}>
-                <path d="m6 9 6 6 6-6" />
-              </Svg>
-            </span>
-          </button>
-        </section>
-        <aside
-          className="news-panel"
-          aria-label="News"
-          style={{ width: newsWidth, height: newsHeight }}
-        >
-          <div
-            className="news-resize-y"
-            role="separator"
-            aria-label="Resize news height"
-            onPointerDown={(event) => beginResize("y", event)}
-          />
-          <div
-            className="news-resize-x"
-            role="separator"
-            aria-label="Resize news width"
-            onPointerDown={(event) => beginResize("x", event)}
-          />
-          <div className="news-header">
-            <span className="news-heading">
-              <Svg size={23}>
-                <path d="M4 4h16v16H4z" />
-                <path d="M7 8h10M7 12h10M7 16h6" />
-              </Svg>
-              NEWS
-            </span>
-          </div>
-          <div className="news-list">
-            {newsItems.length ? (
-              newsItems.map((post) => (
-                <a
-                  className="news-card"
-                  href={post.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  key={post.id}
-                >
-                  <span>{post.title}</span>
-                  <img src={post.image} alt={post.title} loading="lazy" />
-                </a>
-              ))
-            ) : (
-              <div className="news-empty">
-                {news.length ? "No news available" : ""}
-              </div>
-            )}
-          </div>
-        </aside>
-      </main>
+            <div
+              className="news-resize-y"
+              role="separator"
+              aria-label="Resize news height"
+              onPointerDown={(event) => beginResize("y", event)}
+            />
+            <div
+              className="news-resize-x"
+              role="separator"
+              aria-label="Resize news width"
+              onPointerDown={(event) => beginResize("x", event)}
+            />
+            <div className="news-header">
+              <span className="news-heading">
+                <Svg size={23}>
+                  <path d="M4 4h16v16H4z" />
+                  <path d="M7 8h10M7 12h10M7 16h6" />
+                </Svg>
+                NEWS
+              </span>
+            </div>
+            <div className="news-list">
+              {newsItems.length ? (
+                newsItems.map((post) => (
+                  <a
+                    className="news-card"
+                    href={post.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    key={post.id}
+                  >
+                    <span>{post.title}</span>
+                    <img src={post.image} alt={post.title} loading="lazy" />
+                  </a>
+                ))
+              ) : (
+                <div className="news-empty">
+                  {news.length ? "No news available" : ""}
+                </div>
+              )}
+            </div>
+          </aside>
+        </main>
+      )}
     </div>
   );
 }
