@@ -13,7 +13,7 @@ type NewsPost = {
 };
 
 const navItems = [
-  { label: "SKINS", href: "#skins" },
+  { label: "API", href: "https://api.fullrisk.net" },
   {
     label: "GITHUB",
     href: "https://github.com/sirknubble/fullriskclient-launcher",
